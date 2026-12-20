@@ -290,3 +290,10 @@ details pre { white-space: pre-wrap; font: inherit; font-size: 13.5px; line-heig
 .photo { width: 190px; } .photo.land { width: 210px; }
 .pcard { width: 170px; font-size: 12.5px; }
 .composer textarea { font-size: 16px; }
+
+/* 더 작고 촘촘하게 */
+.bub { font-size: 13.5px; line-height: 1.35; padding: 6px 11px; letter-spacing: -.01em; }
+.bub::before { top: 6px; width: 11px; height: 11px; }
+.ai .bub::before { left: -8px; } .me .bub::before { right: -8px; }
+.row { margin-top: 4px; }
+.row .col { gap: 4px; }
