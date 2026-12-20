@@ -496,7 +496,7 @@
                 var r = await Core.runAI('chat');
                 if (r !== 'success') {
                     failed = true;
-                    toast('답장을 못 받았어요. GitHub → Actions → ai 기록을 확인해 주세요', 4000);
+                    toast('답장을 못 받았어요. 구글 AI가 바쁠 때가 많아요. 내 말풍선 옆 ↻를 눌러 다시 보내 보세요', 5000);
                     break;
                 }
                 mergeStore(await Core.reloadUntilChanged(CHAT, EMPTY(), old));
