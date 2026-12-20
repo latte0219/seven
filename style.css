@@ -269,3 +269,24 @@ details pre { white-space: pre-wrap; font: inherit; font-size: 13.5px; line-heig
 .toast { background: rgba(80,50,62,.9); }
 .pcard { color: #8a6a76; background: linear-gradient(150deg, #fff5f8, #fde4ec 60%, #f9d6e2); }
 @media (prefers-color-scheme: dark) { .pcard { color: #e8cfd8; background: linear-gradient(150deg, #43303a, #3a2832); } }
+
+/* 말풍선 다듬기: 글자 작게 · 꼬리 새로 */
+.bub { font-size: 14px; line-height: 1.45; padding: 7px 13px; border-radius: 18px !important; border-width: 1.5px; }
+.bub::before {
+  content: ''; position: absolute; top: 7px; width: 12px; height: 12px; border: 0; transform: none; border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M12 1.2C8 1.2 3.5 .6 .8 1.2 3.6 3.4 6.4 6.8 7.8 11H12Z' fill='white'/%3E%3Cpath d='M10.6 1.2C7.5 1.2 3.5 .6 .8 1.2 3.6 3.4 6.4 6.8 7.8 10.6' fill='none' stroke='%23f3bfd0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+}
+.ai .bub::before { left: -8.5px; transform: none; }
+.me .bub::before { right: -8.5px; transform: scaleX(-1); }
+@media (prefers-color-scheme: dark) {
+  .bub::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M12 1.2C8 1.2 3.5 .6 .8 1.2 3.6 3.4 6.4 6.8 7.8 11H12Z' fill='%233a2a33'/%3E%3Cpath d='M10.6 1.2C7.5 1.2 3.5 .6 .8 1.2 3.6 3.4 6.4 6.8 7.8 10.6' fill='none' stroke='%236e4a5b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+}
+.row { margin-top: 6px; }
+.row .col { gap: 6px; max-width: 72%; }
+.row.ai { padding-left: 48px; }
+.ava.sm { width: 40px; height: 40px; }
+.row .name { font-size: 12.5px; }
+.meta { font-size: 10.5px; }
+.photo { width: 190px; } .photo.land { width: 210px; }
+.pcard { width: 170px; font-size: 12.5px; }
+.composer textarea { font-size: 16px; }
