@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#b2c7da" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1d22" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="세븐">
+<meta name="robots" content="noindex">
+<title>세븐</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="wizard" class="page" hidden></div>
+
+  <main id="main" hidden>
+    <section id="tab-chat" class="tab">
+      <header class="bar">
+        <div class="who" id="chatWho"></div>
+        <div class="tools">
+          <button class="icon" id="btnSearch" aria-label="검색">🔍</button>
+          <button class="icon" id="btnFav" aria-label="하트 모아 보기">♡</button>
+          <button class="icon" id="btnReload" aria-label="새로 고침">↻</button>
+        </div>
+      </header>
+      <div id="msgs" class="msgs"></div>
+      <form id="composer" class="composer" autocomplete="off">
+        <label class="plus" aria-label="사진 보내기">＋<input type="file" id="photoInput" accept="image/*" hidden></label>
+        <textarea id="input" rows="1" placeholder="메시지 입력"></textarea>
+        <button type="submit" id="sendBtn" class="send">전송</button>
+      </form>
+    </section>
+
+    <section id="tab-letters" class="tab" hidden>
+      <header class="bar"><div class="title">편지</div></header>
+      <div id="letters" class="scroll pad"></div>
+    </section>
+
+    <section id="tab-settings" class="tab" hidden>
+      <header class="bar"><div class="title">설정</div></header>
+      <div id="settings" class="scroll pad"></div>
+      <div id="saveBar" class="savebar" hidden>
+        <button class="ghost" id="btnRevert">되돌리기</button>
+        <button class="primary" id="btnSave">저장</button>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button data-tab="chat" class="on"><span>💬</span>채팅</button>
+      <button data-tab="letters"><span>✉️</span>편지</button>
+      <button data-tab="settings"><span>⚙️</span>설정</button>
+    </nav>
+  </main>
+
+  <div id="sheet" class="sheet" hidden>
+    <header class="bar"><button class="icon" id="sheetClose" aria-label="닫기">‹</button><div class="title" id="sheetTitle"></div><span class="icon"></span></header>
+    <div id="sheetBody" class="scroll"></div>
+  </div>
+  <div id="modal" class="modal" hidden><div class="box" id="modalBox"></div></div>
+  <div id="toast" class="toast" hidden></div>
+</div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
