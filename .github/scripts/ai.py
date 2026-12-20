@@ -327,6 +327,13 @@ def memory(store):
 PHOTO = re.compile(r'\(\s*사진\s*[:：]\s*([^()]+?)\s*\)')
 PHOTO_RULE = ('- 아주 가끔(대화 여러 번에 한 번 정도), 상황에 어울릴 때만 사진을 보낼 수 있어. '
               '그때는 말풍선 하나를 통째로 (사진: 무엇을 찍은 사진인지 짧은 설명) 형식으로 써. 괄호는 사진에만 써.')
+STICKER = re.compile(r'\(\s*이모티콘\s*[:：]\s*([^()]+?)\s*\)')
+
+
+def special(p):
+    return bool(PHOTO.fullmatch(p) or STICKER.fullmatch(p))
+
+
 SENT_END = re.compile(r'(?<=[.!?…~])\s+(?=\S)')
 
 
@@ -335,7 +342,7 @@ def clean(text):
     lines = []
     for l in text.split('\n'):
         t = l.strip()
-        if re.fullmatch(r'\([^()]*\)', t) and not PHOTO.fullmatch(t):
+        if re.fullmatch(r'\([^()]*\)', t) and not special(t):
             continue
         t = re.sub(r'^\[[0-9: \-]+\]\s*', '', t)                      # [11-28 14:30] 같은 시각 표시
         lines.append(t)
@@ -346,6 +353,7 @@ def bubbles(cfg, text):
     limit = int(C(cfg, 'max_bubbles'))
     name = re.escape(C(cfg, 'ai_name'))
     text = PHOTO.sub(lambda m: f'\n(사진: {m.group(1).strip()})\n', clean(text))
+    text = STICKER.sub(lambda m: f'\n(이모티콘: {m.group(1).strip()})\n', text)
     parts = []
     for p in re.split(r'\n+', text):
         p = re.sub(rf'^{name}\s*[:：]\s*', '', p.strip()).strip().strip('"“”').strip()
@@ -354,16 +362,28 @@ def bubbles(cfg, text):
     if C(cfg, 'one_sentence'):      # 말풍선 하나에 한 문장
         out = []
         for p in parts:
-            out += [p] if PHOTO.fullmatch(p) else [x.strip() for x in SENT_END.split(p) if x.strip()]
+            out += [p] if special(p) else [x.strip() for x in SENT_END.split(p) if x.strip()]
         parts = out
     while len(parts) > limit:       # 넘치면 뒤에서부터 옆 말풍선과 합침 (말이 잘리지 않게, 사진은 따로)
         i = next((i for i in range(len(parts) - 1, 0, -1)
-                  if not PHOTO.fullmatch(parts[i]) and not PHOTO.fullmatch(parts[i - 1])), None)
+                  if not special(parts[i]) and not special(parts[i - 1])), None)
         if i is None:
             parts = parts[:limit]
             break
         parts[i - 1:i + 1] = [parts[i - 1] + ' ' + parts[i]]
     return parts or ['…']
+
+
+def sticker_rule(cfg):
+    names_ = [str(x.get('name') or '').strip() for x in (cfg.get('stickers') or []) if isinstance(x, dict) and not x.get('hidden')]
+    names_ = [n for n in dict.fromkeys(names_) if n and '(' not in n and ')' not in n]
+    u = C(cfg, 'user_name')
+    out = fix_josa(f"\n- {u}이(가) 보낸 (이모티콘: 이름)은 그 이름의 이모티콘 그림을 보낸 거야. 그림의 느낌에 맞게 반응해.")
+    if names_:
+        out += ('\n- 가끔(대화 여러 번에 한 번 정도), 어울릴 때만 이모티콘을 보낼 수 있어. 그때는 말풍선 하나를 통째로 '
+                '(이모티콘: 이름) 형식으로 써. 쓸 수 있는 이름: ' + ', '.join(names_) + ' (이 목록에 있는 이름만).')
+    out += '\n- 😘 🥺 💕 같은 이모지만 담은 짧은 말풍선도 가끔은 괜찮아.'
+    return out
 
 
 # ---------------------------------------------------------------- 내 메시지에 답장
@@ -400,7 +420,8 @@ def make_chat(store, cfg):
               f"# 대화 (마지막이 방금 온 메시지)\n{history(store, cfg)}\n\n"
               f"# 쓰는 법\n{names(cfg, P(cfg, 'chat', '짧은 말풍선 1~3개. 메신저처럼 자연스럽게.'))}\n"
               f"- 말풍선마다 줄을 바꿔. 메시지 본문만, 최대 {C(cfg, 'max_bubbles')}줄.\n"
-              f"{names(cfg, P(cfg, 'photo', PHOTO_RULE))}")
+              f"{names(cfg, P(cfg, 'photo', PHOTO_RULE))}"
+              f"{sticker_rule(cfg)}")
     if imgs:
         prompt += fix_josa(f'\n- {u}이(가) 사진을 보냈어 (첨부). 사진을 직접 보고 그 내용에 맞게 반응해.')
     text, model = gemini(models(cfg, 'light'), system_prompt(cfg), prompt, temperature=float(C(cfg, 'temperature')),

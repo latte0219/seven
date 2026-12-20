@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=1797766030">
+<link rel="stylesheet" href="style.css?v=1797769007">
 </head>
 <body>
 <div id="app">
@@ -30,9 +30,11 @@
         </div>
       </header>
       <div id="msgs" class="msgs"></div>
+      <div id="emoPanel" class="emopanel" hidden></div>
       <form id="composer" class="composer" autocomplete="off">
         <label class="plus" aria-label="사진 보내기">＋<input type="file" id="photoInput" accept="image/*" hidden></label>
         <textarea id="input" rows="1" placeholder="메시지 입력"></textarea>
+        <button type="button" id="emoBtn" class="emo" aria-label="이모티콘">☺</button>
         <button type="submit" id="sendBtn" class="send">전송</button>
       </form>
     </section>
@@ -65,7 +67,7 @@
   <div id="modal" class="modal" hidden><div class="box" id="modalBox"></div></div>
   <div id="toast" class="toast" hidden></div>
 </div>
-<script src="core.js?v=1797766030"></script>
-<script src="app.js?v=1797766030"></script>
+<script src="core.js?v=1797769007"></script>
+<script src="app.js?v=1797769007"></script>
 </body>
 </html>

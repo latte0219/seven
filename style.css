@@ -297,3 +297,25 @@ details pre { white-space: pre-wrap; font: inherit; font-size: 13.5px; line-heig
 .ai .bub::before { left: -8px; } .me .bub::before { right: -8px; }
 .row { margin-top: 4px; }
 .row .col { gap: 4px; }
+
+/* 이모티콘 · 이모지 */
+.emo { width: 40px; height: 40px; flex: none; border-radius: 50%; font-size: 24px; color: var(--sub); display: inline-flex; align-items: center; justify-content: center; }
+.emopanel { flex: none; margin: 0 12px 4px; background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,.95); border-radius: 22px; box-shadow: 0 4px 18px rgba(200,120,150,.18); max-height: 38dvh; display: flex; flex-direction: column; overflow: hidden; }
+@media (prefers-color-scheme: dark) { .emopanel { background: rgba(58,42,51,.92); border-color: rgba(255,255,255,.06); } }
+.emotabs { display: flex; gap: 6px; padding: 10px 12px 6px; flex: none; }
+.emotabs button { padding: 6px 14px; border-radius: 16px; font-size: 13px; color: var(--sub); background: var(--soft); }
+.emotabs button.on { background: var(--primary); color: #fff; font-weight: 700; }
+.emogrid { overflow-y: auto; padding: 4px 10px 12px; display: grid; gap: 6px; }
+.emogrid.g-stk { grid-template-columns: repeat(4, 1fr); }
+.emogrid.g-emo { grid-template-columns: repeat(8, 1fr); }
+.emocell { font-size: 26px; padding: 4px 0; border-radius: 10px; }
+.emocell:active, .stkcell:active { background: var(--soft); }
+.stkcell { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; border-radius: 12px; cursor: pointer;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.stkcell .stk { width: 64px; height: 64px; }
+.stkcell small { font-size: 11px; color: var(--sub); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stkcell.add { justify-content: center; font-size: 26px; color: var(--pink-d); border: 2px dashed var(--pink); min-height: 88px; }
+.stk { width: 120px; height: 120px; display: block; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.stk img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.bigemo { font-size: 44px; line-height: 1.15; padding: 2px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

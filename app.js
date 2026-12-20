@@ -9,6 +9,8 @@
     var EMPTY = function () { return { chat: [], letters: {}, memory: { summary: '', upto: '' } }; };
     var OOC_RE = /\*\s*OOC\s*[:：][\s\S]*?\*/gi;
     var PHOTO_RE = /^\(\s*사진\s*[:：]\s*([^()]+?)\s*\)$/;
+    var STICKER_RE = /^\(\s*이모티콘\s*[:：]\s*([^()]+?)\s*\)$/;
+    var EMOJIS = '😘 🥰 😍 🥺 😭 😢 😳 😊 😆 🤣 😂 🙂 😉 😏 😤 😠 😡 🤭 🫢 🤔 😴 🥱 😮‍💨 🤗 🫶 💕 💗 💓 💖 💘 ❤️ 🩷 🤍 🖤 💋 👍 👏 🙏 ✨ 🌙 ⭐ 🔥 💦 🎀 🌸 🍓 🍰 ☕ 🍜 🏍️ 🎧 📸'.split(' ');
     var D = {   // ai.py 와 같은 기본값
         temperature: 0.95, max_bubbles: 4, max_chat_replies_per_day: 60, max_letter_replies: 5,
         memory_every: 40, memory_chars: 600, history: 30, history_days: 3
@@ -60,6 +62,14 @@
     }
     function stripOOC(t) { return String(t || '').replace(OOC_RE, ' ').replace(/[ \t]{2,}/g, ' ').trim(); }
     function hasOOC(t) { OOC_RE.lastIndex = 0; var r = OOC_RE.test(String(t || '')); OOC_RE.lastIndex = 0; return r; }
+    function bigEmoji(t) {
+        t = String(t || '').trim();
+        if (!t || t.length > 24) return false;
+        try { if (!/^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Emoji_Component}|\u200d|\ufe0f|\s)+$/u.test(t) || /^[\d#*\s]+$/.test(t)) return false; } catch (e) { return false; }
+        var n = 0;
+        try { n = Array.from(new Intl.Segmenter('ko', { granularity: 'grapheme' }).segment(t.replace(/\s+/g, ''))).length; } catch (e) { n = Array.from(t.replace(/\s+/g, '')).length; }
+        return n > 0 && n <= 3;
+    }
     function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     function isTouch() { return window.matchMedia('(pointer: coarse)').matches; }
     function num(v, d) { var n = Number(v); return v === '' || v == null || isNaN(n) ? d : n; }
@@ -342,6 +352,13 @@
         if (m.img) {
             body = '<div class="photo' + (m.land ? ' land' : '') + '" data-img="' + esc(m.img) + '"></div>';
             if (text) body += '<div class="bub" style="margin-top:4px">' + linkify(text) + '</div>';
+        } else if (m.sticker || STICKER_RE.test(text.trim())) {
+            var st = m.sticker ? stickerById(m.sticker) : null;
+            if (!st) { var nm = (STICKER_RE.exec(text.trim()) || [])[1]; st = stickerByName(nm); }
+            body = st ? '<div class="stk" data-stk="' + esc(st.path) + '"></div>'
+                : '<div class="bub">' + esc(text) + '</div>';
+        } else if (bigEmoji(text) && !hasOOC(raw)) {
+            body = '<div class="bigemo">' + esc(text) + '</div>';
         } else if (!me && PHOTO_RE.test(text.trim())) {
             var desc = PHOTO_RE.exec(text.trim())[1];
             body = '<div class="photo pcard"><b>📷</b><span>' + esc(desc) + '</span></div>';
@@ -367,11 +384,12 @@
                 el.insertBefore(img, el.firstChild);
             }).catch(function () {});
         });
+        $$('.stk[data-stk]', box).forEach(loadSticker);
         $$('.row[data-id]', box).forEach(function (row) {
             var id = row.getAttribute('data-id');
-            var target = $('.bub, .photo, .chip', row);
+            var target = $('.bub, .photo, .chip, .stk, .bigemo', row);
             if (!target) return;
-            $$('.bub, .photo, .chip', row).forEach(function (el) { longPress(el, function () { msgMenu(id); }); });
+            $$('.bub, .photo, .chip, .stk, .bigemo', row).forEach(function (el) { longPress(el, function () { msgMenu(id); }); });
             var ph = $('.photo[data-img]', row);
             if (ph) ph.addEventListener('click', function () { var img = $('img', ph); if (img) sheet('사진', '<div class="viewer"><img src="' + img.src + '" alt="사진"></div>', { dark: true }); });
             var chip = $('.chip', row);
@@ -502,6 +520,118 @@
         } catch (e) { fail(e, '사진 올리기'); }
     });
 
+    // ------------------------------------------------------------------ 이모티콘 · 이모지
+    function allStickers() {
+        var l = (cfg.stickers || []).filter(function (x) { return x && x.id && x.path; });
+        return l.filter(function (x) { return !x.hidden; }).concat(l.filter(function (x) { return x.hidden; }));
+    }
+    function stickers() { return allStickers().filter(function (x) { return !x.hidden; }); }
+    function stickerById(id) { return allStickers().filter(function (x) { return x.id === id; })[0]; }
+    function stickerByName(n, onlyShown) { n = String(n || '').trim(); return n ? (onlyShown ? stickers() : allStickers()).filter(function (x) { return x.name === n; })[0] : null; }
+    var stkCache = {};
+    async function stickerURL(p) {
+        if (stkCache[p]) return stkCache[p];
+        var res = await Core.api('/contents/' + p.split('/').map(encodeURIComponent).join('/') + '?ref=main', { raw: true, headers: { Accept: 'application/vnd.github.raw' } });
+        if (!res.ok) return '';
+        var bytes = await Core.unseal(await res.text());
+        stkCache[p] = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+        return stkCache[p];
+    }
+    function loadSticker(el) {
+        var p = el.getAttribute('data-stk');
+        stickerURL(p).then(function (u) { if (u) el.innerHTML = '<img src="' + u + '" alt="이모티콘" draggable="false">'; }).catch(function () {});
+    }
+    async function uploadSticker(file) {          // 투명 배경 그대로(PNG) · 긴 변 360
+        var bmp = await createImageBitmap(file);
+        var sc = Math.min(1, 360 / Math.max(bmp.width, bmp.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        var blob = await new Promise(function (r) { c.toBlob(r, 'image/png'); });
+        var bytes = new Uint8Array(await blob.arrayBuffer());
+        var p = 'data/images/sticker/' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) + '.enc';
+        var sealed = await Core.seal(bytes);
+        await Core.api('/contents/' + p, { method: 'PUT', body: { message: '이모티콘', content: btoa(sealed), branch: 'main' } });
+        stkCache[p] = URL.createObjectURL(blob);
+        return p;
+    }
+    var emoTab = 'stk';
+    function cleanName(n) { return String(n || '').replace(/[()（）\n]/g, '').trim().slice(0, 20); }
+    function renderEmo() {
+        var pn = $('#emoPanel');
+        var list = stickers();
+        var html = '<div class="emotabs"><button data-et="stk" class="' + (emoTab === 'stk' ? 'on' : '') + '">이모티콘</button>' +
+            '<button data-et="emo" class="' + (emoTab === 'emo' ? 'on' : '') + '">이모지</button></div><div class="emogrid g-' + emoTab + '">';
+        if (emoTab === 'stk') {
+            html += list.map(function (x) {
+                return '<button class="stkcell" data-sid="' + esc(x.id) + '"><span class="stk" data-stk="' + esc(x.path) + '"></span><small>' + esc(x.name) + '</small></button>';
+            }).join('') + '<label class="stkcell add">＋<small>추가</small><input type="file" id="stkFile" accept="image/*" hidden></label>';
+        } else {
+            html += EMOJIS.map(function (e) { return '<button class="emocell" data-emo="' + e + '">' + e + '</button>'; }).join('');
+        }
+        html += '</div>';
+        if (emoTab === 'stk' && !list.length) html += '<p class="note" style="padding:0 14px 10px">갖고 있는 그림을 ＋로 올리고 이름을 붙여 주세요. 세븐도 이 이름을 보고 골라서 보내요.</p>';
+        pn.innerHTML = html;
+        $$('.stk[data-stk]', pn).forEach(loadSticker);
+        $$('[data-et]', pn).forEach(function (b) { b.onclick = function () { emoTab = b.getAttribute('data-et'); renderEmo(); }; });
+        $$('[data-emo]', pn).forEach(function (b) {
+            b.onclick = function () {
+                var e = b.getAttribute('data-emo');
+                var st = input.selectionStart == null ? input.value.length : input.selectionStart;
+                input.value = input.value.slice(0, st) + e + input.value.slice(input.selectionEnd == null ? st : input.selectionEnd);
+                autoGrow(input);
+            };
+        });
+        $$('[data-sid]', pn).forEach(function (b) {
+            var id = b.getAttribute('data-sid');
+            b.onclick = function () { sendSticker(id); };
+            longPress(b, function () { stickerMenu(id); });
+        });
+        var f = $('#stkFile', pn);
+        if (f) f.onchange = async function () {
+            var file = this.files && this.files[0]; this.value = '';
+            if (!file) return;
+            var name = cleanName(await editText('이모티콘 이름 (세븐이 이 이름으로 골라요. 예: 하트, 울먹, 졸려)', ''));
+            if (!name) return toast('이름이 있어야 해요');
+            if (stickerByName(name, true)) return toast('같은 이름이 이미 있어요');
+            toast('올리는 중…', 8000);
+            try {
+                var p = await uploadSticker(file);
+                var item = { id: uid('s'), name: name, path: p };
+                cfg = await Core.modifyJSON(CONFIG, {}, function (d) { d.stickers = (d.stickers || []).concat([item]); }, '이모티콘 추가');
+                toast('추가했어요'); renderEmo();
+            } catch (e) { fail(e, '이모티콘 올리기'); }
+        };
+    }
+    function stickerMenu(id) {
+        var x = stickerById(id); if (!x) return;
+        menu([
+            { label: '✏️ 이름 바꾸기', fn: async function () {
+                var n = cleanName(await editText('새 이름', x.name));
+                if (!n || n === x.name) return;
+                if (stickerByName(n, true)) return toast('같은 이름이 이미 있어요');
+                try { cfg = await Core.modifyJSON(CONFIG, {}, function (d) { (d.stickers || []).forEach(function (s) { if (s.id === id) s.name = n; }); }, '이모티콘 이름'); renderEmo(); }
+                catch (e) { fail(e, '저장'); }
+            } },
+            { label: '🗑 목록에서 빼기', fn: async function () {
+                if (!(await ask("'" + x.name + "' 이모티콘을 목록에서 뺄까요? 이미 보낸 건 그대로 보여요.", '빼기', true))) return;
+                try { cfg = await Core.modifyJSON(CONFIG, {}, function (d) { d.stickers = (d.stickers || []).map(function (s) { return s.id === id ? Object.assign({}, s, { hidden: true }) : s; }); }, '이모티콘 빼기'); renderEmo(); }
+                catch (e) { fail(e, '저장'); }
+            } }
+        ]);
+    }
+    function sendSticker(id) {
+        var x = stickerById(id); if (!x) return;
+        push({ id: uid('m'), from: 'me', text: '(이모티콘: ' + x.name + ')', sticker: x.id, at: stamp() });
+    }
+    $('#emoBtn').onclick = function () {
+        var pn = $('#emoPanel');
+        if (pn.hidden) { pn.hidden = false; input.blur(); renderEmo(); setTimeout(function () { var m = $('#msgs'); m.scrollTop = m.scrollHeight; }, 50); }
+        else pn.hidden = true;
+    };
+    $('#msgs').addEventListener('click', function () { $('#emoPanel').hidden = true; });
+    input.addEventListener('focus', function () { $('#emoPanel').hidden = true; });
+
     // ------------------------------------------------------------------ 위 막대: 검색 · 하트 · 새로 고침
     $('#btnReload').onclick = function () { toast('새로 고치는 중…'); loadAll(); };
     $('#btnFav').onclick = function () {
@@ -530,6 +660,7 @@
     };
     function preview(m) {
         if (m.img) return '(사진) ' + (stripOOC(m.text) || '');
+        if (m.sticker) return '(이모티콘)';
         return m.from === 'me' ? (stripOOC(m.text) || 'OOC') : (m.text || '');
     }
     function bindGo(body) {
@@ -841,6 +972,7 @@
                 html += bubble(m, first, showTime, false);
             });
             body.innerHTML = '<div class="msgs" style="background:var(--bg);border-radius:14px;min-height:60vh">' + (html || '<div class="empty">비어 있어요</div>') + '</div>';
+            $$('.stk[data-stk]', body).forEach(loadSticker);
             $$('.photo[data-img]', body).forEach(function (el) {
                 Core.imageURL(el.getAttribute('data-img')).then(function (u) { if (u) el.innerHTML = '<img src="' + u + '" alt="사진">'; }).catch(function () {});
             });
