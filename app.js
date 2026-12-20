@@ -626,11 +626,13 @@
     }
     $('#emoBtn').onclick = function () {
         var pn = $('#emoPanel');
+        $('#emoBtn').classList.toggle('on', pn.hidden);
         if (pn.hidden) { pn.hidden = false; input.blur(); renderEmo(); setTimeout(function () { var m = $('#msgs'); m.scrollTop = m.scrollHeight; }, 50); }
         else pn.hidden = true;
     };
-    $('#msgs').addEventListener('click', function () { $('#emoPanel').hidden = true; });
-    input.addEventListener('focus', function () { $('#emoPanel').hidden = true; });
+    function closeEmo() { $('#emoPanel').hidden = true; $('#emoBtn').classList.remove('on'); }
+    $('#msgs').addEventListener('click', closeEmo);
+    input.addEventListener('focus', closeEmo);
 
     // ------------------------------------------------------------------ 위 막대: 검색 · 하트 · 새로 고침
     $('#btnReload').onclick = function () { toast('새로 고치는 중…'); loadAll(); };
