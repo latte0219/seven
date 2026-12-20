@@ -354,9 +354,10 @@
             if (text) body += '<div class="bub" style="margin-top:4px">' + linkify(text) + '</div>';
         } else if (m.sticker || STICKER_RE.test(text.trim())) {
             var st = m.sticker ? stickerById(m.sticker) : null;
-            if (!st) { var nm = (STICKER_RE.exec(text.trim()) || [])[1]; st = stickerByName(nm); }
+            var nm = (STICKER_RE.exec(text.trim()) || [])[1] || '';
+            if (!st) st = matchSticker(nm);
             body = st ? '<div class="stk" data-stk="' + esc(st.path) + '"></div>'
-                : '<div class="bub">' + esc(text) + '</div>';
+                : '<span class="chip stkmiss">🎀 ' + esc(nm || '이모티콘') + '</span>';
         } else if (bigEmoji(text) && !hasOOC(raw)) {
             body = '<div class="bigemo">' + esc(text) + '</div>';
         } else if (!me && PHOTO_RE.test(text.trim())) {
@@ -528,6 +529,14 @@
     function stickers() { return allStickers().filter(function (x) { return !x.hidden; }); }
     function stickerById(id) { return allStickers().filter(function (x) { return x.id === id; })[0]; }
     function stickerByName(n, onlyShown) { n = String(n || '').trim(); return n ? (onlyShown ? stickers() : allStickers()).filter(function (x) { return x.name === n; })[0] : null; }
+    function matchSticker(n) {               // 세븐이 이름을 살짝 다르게 써도 찾아 주기
+        var key = function (v) { return String(v || '').replace(/[\s~!.?…♡♥]/g, '').toLowerCase(); };
+        var k = key(n); if (!k) return null;
+        var l = stickers().concat(allStickers().filter(function (x) { return x.hidden; }));
+        return l.filter(function (x) { return key(x.name) === k; })[0]
+            || l.filter(function (x) { var a = key(x.name); return a && (a.indexOf(k) === 0 || k.indexOf(a) === 0); })[0]
+            || l.filter(function (x) { var a = key(x.name); return a && (a.indexOf(k) >= 0 || k.indexOf(a) >= 0); })[0] || null;
+    }
     var stkCache = {};
     async function stickerURL(p) {
         if (stkCache[p]) return stkCache[p];

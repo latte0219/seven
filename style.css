@@ -322,3 +322,4 @@ details pre { white-space: pre-wrap; font: inherit; font-size: 13.5px; line-heig
 .emo { width: 34px; height: 34px; font-size: 0; color: var(--pink-d); }
 .emo svg { display: block; }
 .emo.on svg path, .emo:active svg path { fill: currentColor; }
+.chip.stkmiss { font-size: 12px; background: rgba(255,255,255,.75); color: var(--pink-d); border: 1.5px solid var(--pink); }

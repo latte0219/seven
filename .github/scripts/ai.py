@@ -378,10 +378,13 @@ def sticker_rule(cfg):
     names_ = [str(x.get('name') or '').strip() for x in (cfg.get('stickers') or []) if isinstance(x, dict) and not x.get('hidden')]
     names_ = [n for n in dict.fromkeys(names_) if n and '(' not in n and ')' not in n]
     u = C(cfg, 'user_name')
-    out = fix_josa(f"\n- {u}이(가) 보낸 (이모티콘: 이름)은 그 이름의 이모티콘 그림을 보낸 거야. 그림의 느낌에 맞게 반응해.")
+    out = ''
     if names_:
+        out += fix_josa(f"\n- {u}이(가) 보낸 (이모티콘: 이름)은 그 이름의 이모티콘 그림을 보낸 거야. 그림의 느낌에 맞게 반응해.")
         out += ('\n- 가끔(대화 여러 번에 한 번 정도), 어울릴 때만 이모티콘을 보낼 수 있어. 그때는 말풍선 하나를 통째로 '
-                '(이모티콘: 이름) 형식으로 써. 쓸 수 있는 이름: ' + ', '.join(names_) + ' (이 목록에 있는 이름만).')
+                '(이모티콘: 이름) 형식으로 써. 쓸 수 있는 이름: ' + ', '.join(names_) + ' — 이 목록의 이름을 글자 그대로만 써.')
+    else:
+        out += '\n- (이모티콘: …) 형식은 쓰지 마.'
     out += '\n- 😘 🥺 💕 같은 이모지만 담은 짧은 말풍선도 가끔은 괜찮아.'
     return out
 
