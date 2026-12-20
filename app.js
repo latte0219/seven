@@ -464,7 +464,7 @@
     }
     function schedule() {
         clearTimeout(timer);
-        timer = setTimeout(function () { timer = null; kick(); }, 4000);
+        timer = setTimeout(function () { timer = null; kick(); }, 2000);
     }
     async function kick() {
         if (running) { again = true; return; }
