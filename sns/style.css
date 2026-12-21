@@ -123,3 +123,4 @@ main { height: 100%; display: flex; flex-direction: column; }
 .page h2 { font-size: 17px; margin: 24px 0 8px; }
 .avbtn { align-self: flex-start; flex: none; }
 .liked-by svg path { fill: var(--like); stroke: var(--like); }
+.hd .more { margin-left: auto; flex: none; color: var(--sub); font-size: 15px; letter-spacing: 1px; padding: 0 4px 0 10px; line-height: 1; height: 20px; }

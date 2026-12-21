@@ -163,7 +163,7 @@
         var likes = (Number(p.likes) || 0) + (p.liked ? 1 : 0);
         var html = '<article class="post" data-id="' + esc(p.id) + '">' +
             '<button class="avbtn" data-prof="' + p.acct + '">' + ava(p.acct) + '</button><div class="bd">' +
-            '<div class="hd"><b>' + esc(pr.name) + '</b>' + (p.acct === 'priv' ? I.lock : '') + '<span class="h">' + esc(pr.handle) + '</span><span class="t">· ' + ago(p.at) + '</span></div>' +
+            '<div class="hd"><b>' + esc(pr.name) + '</b>' + (p.acct === 'priv' ? I.lock : '') + '<span class="h">' + esc(pr.handle) + '</span><span class="t">· ' + ago(p.at) + '</span><button class="more" data-more="' + esc(p.id) + '" aria-label="더보기">···</button></div>' +
             '<div class="txt">' + linkify(p.text) + '</div>';
         if (opts.isReply) return html + '</div></article>';
         html += '<div class="acts"><button data-open="' + esc(p.id) + '">' + I.reply + '<span>' + (reps.length || '') + '</span></button>' +
@@ -186,11 +186,14 @@
         $$('.post[data-id]', box).forEach(function (el) {
             var id = el.getAttribute('data-id');
             el.addEventListener('click', function (e) {
-                if (e.target.closest('[data-like],[data-prof],a')) return;
+                if (e.target.closest('[data-like],[data-prof],[data-more],a')) return;
                 if (el.classList.contains('noopen')) return;
                 openPost(id);
             });
             longPress(el, function () { postMenu(id, el.getAttribute('data-parent')); });
+        });
+        $$('[data-more]', box).forEach(function (b) {
+            b.onclick = function (e) { e.stopPropagation(); var art = b.closest('.post'); postMenu(b.getAttribute('data-more'), art && art.getAttribute('data-parent')); };
         });
         $$('[data-like]', box).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); toggleLike(b.getAttribute('data-like')); }; });
         $$('[data-prof]', box).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); openProfile(b.getAttribute('data-prof')); }; });
@@ -264,7 +267,11 @@
             foot.innerHTML = '<div class="replybar"><textarea id="rt" rows="1" placeholder="답글 게시하기"></textarea><button class="pill" id="rs" disabled>답글</button></div>';
             var ta = $('#rt', foot), bt = $('#rs', foot);
             ta.oninput = function () { autoGrow(ta); bt.disabled = !ta.value.trim(); };
-            bt.onclick = function () { addReply(p.id, ta.value); };
+            bt.onclick = function () {
+                var v = ta.value; if (!v.trim() || bt.disabled) return;
+                bt.disabled = true; ta.value = ''; autoGrow(ta);
+                addReply(p.id, v).then(function (ok) { if (!ok) { ta.value = v; bt.disabled = false; } });
+            };
         });
     }
     function pendingFor(p) {
@@ -272,14 +279,17 @@
         reps.forEach(function (r) { if (r.acct !== 'me' && r.at > lastAi) lastAi = r.at; });
         return reps.some(function (r) { return r.acct === 'me' && r.at > lastAi; }) || (p.acct === 'me' && !lastAi);
     }
+    var replying = false;
     async function addReply(id, text) {
-        text = String(text || '').trim(); if (!text) return;
+        text = String(text || '').trim(); if (!text || replying) return false;
+        replying = true;
         var item = { id: uid('r'), acct: 'me', text: text, at: stamp() };
         try {
             await save(function (d) { var x = d.posts.filter(function (q) { return q.id === id; })[0]; if (x) { x.replies = x.replies || []; x.replies.push(item); } }, '댓글');
             drawSheet(); scheduleReply();
             var b = $('#sheetBody'); b.scrollTop = b.scrollHeight;
-        } catch (e) { fail(e, '댓글'); }
+            replying = false; return true;
+        } catch (e) { replying = false; fail(e, '댓글'); return false; }
     }
     function scheduleReply() { clearTimeout(replyTimer); replyTimer = setTimeout(runReply, 2500); }
     async function runReply() {

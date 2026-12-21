@@ -751,7 +751,7 @@
         var ta = $('#lr', body);
         if (ta) {
             ta.oninput = function () { autoGrow(ta); };
-            $('#lrSend', body).onclick = function () { sendLetterReply(d, ta.value); };
+            $('#lrSend', body).onclick = function () { if (this.disabled || !ta.value.trim()) return; this.disabled = true; ta.disabled = true; sendLetterReply(d, ta.value); };
         }
         longPress($('.paper', body), function () { letterMenu(d); });
     }
