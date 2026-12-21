@@ -9,11 +9,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'chat = 답장 · letter = 오늘 편지 · reply = 편지 답글 · memory = 기억 다시 정리'
+        description: 'chat = 답장 · letter = 오늘 편지 · reply = 편지 답글 · memory = 기억 다시 정리 · sns = SNS 새 글 · sns_reply = SNS 답글'
         required: true
         default: chat
         type: choice
-        options: [chat, letter, reply, memory]
+        options: [chat, letter, reply, memory, sns, sns_reply]
       date:
         description: '편지 날짜 YYYY-MM-DD (비우면 오늘)'
         required: false

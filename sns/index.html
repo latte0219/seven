@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="타임라인">
+<meta name="robots" content="noindex">
+<title>타임라인</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app">
+  <div id="wizard" class="page" hidden></div>
+  <main id="main" hidden>
+    <header class="top">
+      <button class="me-ava" id="meBtn" aria-label="내 프로필"></button>
+      <div class="ttl">홈</div>
+      <button class="icon" id="setBtn" aria-label="설정"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m19.4 13.5.1-1.5-.1-1.5 2-1.6-2-3.4-2.4 1a7 7 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7 7 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6-.1 1.5.1 1.5-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7 7 0 0 0 2.6-1.5l2.4 1 2-3.4z"/></svg></button>
+    </header>
+    <nav class="filters" id="filters">
+      <button data-f="all" class="on">전체</button><button data-f="pub">공계</button><button data-f="priv">비계</button><button data-f="me">내 글</button>
+    </nav>
+    <div id="feed" class="feed"></div>
+    <button class="fab" id="fab" aria-label="글쓰기"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+  </main>
+  <div id="sheet" class="sheet" hidden>
+    <header class="top"><button class="icon" id="sheetBack" aria-label="뒤로">←</button><div class="ttl" id="sheetTitle"></div><span class="icon"></span></header>
+    <div id="sheetBody" class="sbody"></div>
+    <div id="sheetFoot"></div>
+  </div>
+  <div id="modal" class="modal" hidden><div class="box" id="modalBox"></div></div>
+  <div id="toast" class="toast" hidden></div>
+</div>
+<script src="../core.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
